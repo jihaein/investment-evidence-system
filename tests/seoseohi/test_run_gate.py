@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "models" / "seoseohi"))
 import run_models as rm  # noqa: E402
 
-HYUNJIN = ("053660", "2016-06-30", "2019-06-28")      # 하루 -30% 급락이 만든 경보 (2018-12-19)
+HYUNJIN = ("053660", "2016-06-30", "2019-06-28")  # 하루 -30% 급락이 만든 경보
 DAEHAN = ("010170", "2016-06-30", "2019-06-28")
 
 

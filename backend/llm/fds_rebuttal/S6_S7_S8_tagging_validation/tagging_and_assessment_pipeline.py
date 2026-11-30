@@ -403,8 +403,8 @@ def load_s6_inputs(argument_path, stock_code, period, *, mechanical=True,
     check_observations(a, co, facts, meta["cutoff"])
     cfg = read_json(S3 / "company_argument_config.json")
     digest = sha256(json.dumps(cfg, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
-    # Existing S3 snapshots were generated before graph/card paths were renamed.
-    # Reconstruct only those two historical path strings for hash verification;
+    # Existing snapshots were generated before graph/card paths were renamed.
+    # Reconstruct only those two historical path strings for hash verification
     # all runtime file reads continue to use the current paths.
     historical_cfg = dict(cfg)
     if cfg.get("graph") == "S1_causal_graph/causal_graph.json" and cfg.get("cards") == "S2_edge_cards/edge_cards":
@@ -524,7 +524,7 @@ def run(argument_path, stock_code, period, output_dir):
     return run_s6(argument_path, stock_code, period, output_dir)[0]
 
 
-# S7 — proposals only. S8 validates them without changing S6 or S7.
+# proposals only. validates them without changing or.
 ESCALATE = {"interpret_qualifiers", "mixed_period_directions", "small_change",
             "tentative_mapping", "unspecified_horizon", "context_dependent",
             "direction_conflict_review", "past_present_side_violation", "no_mechanical_rule"}

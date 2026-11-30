@@ -162,7 +162,7 @@ class Engine:
         self.days = sorted(set(iso(d) for d in days))
         self.override_map = {}
         # 1) 확인값 대장(_raw_pull/verified_ledger/*.jsonl): 납품본에서 옮긴 접수번호별 확인값.
-        #    이번 입력에 없는 접수번호의 줄은 건너뜁니다(대장은 전체 이력 저장소).
+        # 이번 입력에 없는 접수번호의 줄은 건너뜁니다(대장은 전체 이력 저장소).
         self.ledger_stats = {'loaded': 0, 'skipped_receipt_not_in_input': 0, 'used': 0}
         for path in sorted((self.raw / 'verified_ledger').glob('*.jsonl')):
             data = path.read_bytes()
@@ -395,8 +395,8 @@ class Engine:
         if nci.method != 'ACCOUNT_NOT_FOUND':
             # R-O3: NCI line exists but blank/ambiguous -> NULL, never assume 0.
             return Fact(None, total.receipts, 'NCI_LINE_PRESENT_VALUE_MISSING')
-        # R-O2 / R-P10 (PM 2026-11-04): no NCI line on BS and no NCI share in P&L
-        # -> total equity / profit is the owners' amount, flagged.
+        # R-O2 / R-P10: no NCI line on BS and no NCI share in P&L
+        # > total equity / profit is the owners' amount, flagged.
         other = self.fact(r, 'ifrs_ProfitLossAttributableToNoncontrollingInterests' if equity else 'ifrs_NoncontrollingInterests')
         if other.method != 'ACCOUNT_NOT_FOUND' and other.value != 0:
             return Fact(None, total.receipts, 'OWNER_SPLIT_UNVERIFIED')
@@ -501,7 +501,7 @@ class Engine:
         bas_dd = available
         pinned = self.override_map.get((rec, r['basis'], 'MKTCAP', 'output_cell'))
         if pinned:
-            # PM 개별 결정: 시가총액 기준일을 이용가능일과 다르게 지정(예: 222040 2025 사업보고서, PM 11-19).
+            # 시가총액 기준일을 이용가능일과 다르게 지정.
             # 대장에 bas_dd 와 그날의 값이 함께 있어야 하며, 시세 파일 값과 다르면 실패합니다.
             day = iso(pinned['bas_dd'])
             seen = self.market.get((m['stock_code'], day), ('', 'MISSING'))
@@ -548,8 +548,8 @@ class Engine:
                 old_assets = Fact(None, (), 'PERIOD_END_MISMATCH')
         if r['q'] == 4:
             # A_t-4 at Q4 = prior fiscal year end. Use this annual report's own comparative
-            # (same basis, restatement included; PM 2026-11-19, matches delivered 120종목 data).
-            # Interim reports' BS comparative is prior FY end, NOT the prior same quarter, so it is never used for Q1~Q3.
+            # Interim reports' BS comparative is prior FY end, NOT the prior same quarter, so it is never used for
+            # Q1~Q3.
             comparative = self.fact(r, 'ifrs_Assets', 'frmtrm_amount')
             if comparative.value is not None:
                 old_assets = Fact(comparative.value, comparative.receipts,

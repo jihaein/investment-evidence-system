@@ -93,7 +93,6 @@ def ohlson_module():
     return load_module("ohlson", OHLSON_PATH)
 
 
-# 2
 # F-Score: 회사 × 연도 점수 표
 @lru_cache(maxsize=1)
 def build_fscore_table():
@@ -107,7 +106,7 @@ def build_fscore_table():
     return fs.add_fscore(data)
 
 
-# Ohlson: 회사 × 거래일 계산 표 
+# Ohlson: 회사 × 거래일 계산 표
 @lru_cache(maxsize=1)
 def build_ohlson_table():
     oh = ohlson_module()
@@ -171,7 +170,7 @@ def build_dupont_data():
     pl = importlib_pipeline()
     missing = [k for k in ("SEOSEOHI_TTM_DIR", "SEOSEOHI_FINAL_DATA_DIR") if not os.getenv(k)]
     if missing:
-        dp.load_dotenv()                                        # .env에 있을 수 있
+        dp.load_dotenv()  # env에 있을 수 있
         missing = [k for k in missing if not os.getenv(k)]
     if missing:
         raise RuntimeError("DuPont 데이터 경로 환경변수가 없습니다: " + ", ".join(missing))
@@ -247,7 +246,7 @@ def run_all(pairs, include_dupont=False):
 
 
 
-# 4. 직접 실행: 
+# 4. 직접 실행
 # (쌍, 기대 위험점수, 기대 유보 사유). 점수가 있으면 유보 사유는 빈 글자
 FSCORE_CHECK = [
     (("010170", "2016-06-30", "2019-06-28"), 2, ""),                  # 7 → 3, 하락 4 → 2점
@@ -275,7 +274,7 @@ DUPONT_CHECK = [
 ]
 
 
-# 임계 모델 점검: (쌍, 첫 경보일, 켜진 날 수, 유보 사유). k 0.5, h 5, 평소 이동, 조건 3 끔 (팀 결정 그대로)
+# 임계 모델 점검: (쌍, 첫 경보일, 켜진 날 수, 유보 사유). k 0.5, h 5, 평소 이동, 조건 3 끔
 GATE_CHECK = [
     (("053660", "2016-06-30", "2019-06-28"), "2018-12-19", 4, ""),                  # 현진소재: 하루 -30% 급락이 만든 경보
     (("010170", "2016-06-30", "2019-06-28"), "2018-10-29", 2, ""),                  # 대한광통신

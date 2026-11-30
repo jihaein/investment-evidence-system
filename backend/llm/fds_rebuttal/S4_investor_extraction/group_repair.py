@@ -44,7 +44,7 @@ def diagnose(previous, answers, node_ids, previous_turn=None):
         detail = [{"mid": mid, "role": by_id[mid]["role"] if mid in by_id else "missing",
                    "direct_to_target": mid in direct} for mid in invalid]
         # Replacing an invalid member by one of its ancestors changes what the
-        # investor grouped.  There is no semantics-preserving narrow repair.
+        # investor grouped. There is no semantics-preserving narrow repair.
         raise ValueError(f"Unsafe S4 group member replacement: group_index={index}, members={detail}")
     if not issues:
         raise ValueError("No supported failing S4 group")

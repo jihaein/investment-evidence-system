@@ -39,7 +39,7 @@ KST = ZoneInfo("Asia/Seoul")
 RULE_VERSION = "sudden-events-v1-daily"
 LOOKBACK_DAYS = 320          # calendar days of prices read: ~210 sessions, enough for σ (120) before the recent window
 RECENT_DAYS = 90             # events whose first drop day D is within this many calendar days are kept in the UI
-FETCH_PAUSE = float(os.environ.get("KRX_FETCH_PAUSE", "1.5"))  # seconds between KRX requests (too many too fast: IP blocked, 2026-11-23)
+FETCH_PAUSE = float(os.environ.get("KRX_FETCH_PAUSE", "1.5"))  # seconds between KRX requests
 FLUC_DIR = Path(os.environ.get("RAWDATA_DIR") or ROOT / "data" / "rawdata") / "추가자료" / "시장자료" / "fluc"
 
 
@@ -211,7 +211,7 @@ def main():
     keep = {(r["code"], r["drop_date"]) for r in rows}
     existing = ui.req("GET", "drop_events?select=code,drop_date") or []
     gone = [e for e in existing if (e["code"], e["drop_date"]) not in keep]
-    for e in gone:        # older than the window, or no longer a drop after a data correction
+    for e in gone:
         ui.req("DELETE", f"drop_events?code=eq.{e['code']}&drop_date=eq.{e['drop_date']}", prefer="return=minimal")
     print(f"uploaded {len(rows)} · removed {len(gone)}")
 

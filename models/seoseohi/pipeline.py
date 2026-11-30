@@ -38,14 +38,11 @@ def run_seoseohi(data, portfolio, now_date) -> dict:
     }
 
 
-# ============================================================
-#  스냅샷(점별) 모드 — 백테스트 120종목용, 미래정보 차단판
-# ------------------------------------------------------------
-#  세 모형 모두 기준일별 스냅샷을 읽는 _pit 함수로 바꾼 버전.
-#  무거운 표를 미리 만들지 않고, 매수일·평가일마다 알맞은 스냅샷을 그때그때 읽는다
-#  (스냅샷 표는 각 모듈이 캐시하므로 반복 호출해도 한 번만 만든다).
-#  load_data_pit 은 기준일과 무관한 KSIC(업종)만 미리 읽어 두면 된다.
-# ============================================================
+# 스냅샷(점별) 모드 — 백테스트 120종목용, 미래정보 차단판
+# 세 모형 모두 기준일별 스냅샷을 읽는 _pit 함수로 바꾼 버전.
+# 무거운 표를 미리 만들지 않고, 매수일·평가일마다 알맞은 스냅샷을 그때그때 읽는다
+# (스냅샷 표는 각 모듈이 캐시하므로 반복 호출해도 한 번만 만든다).
+# load_data_pit 은 기준일과 무관한 KSIC(업종)만 미리 읽어 두면 된다.
 
 def load_data_pit(base_dir=None) -> dict:
     """스냅샷 모드 입력. base_dir 이 없으면 .env 의 BACKTEST_DATA_DIR 를 쓴다."""
@@ -81,7 +78,7 @@ BAD_THRESHOLD = {"dupont": 2, "fscore": 2, "ohlson": 2}   # ohlson은 2가 최�
 MIN_VALID = 2   # 계산된 모형이 이보다 적으면 유보
 
 def integrate(scores: dict) -> str:
-    # scores = {"dupont": 3, "fscore": 2, "ohlson": None, ...}
+    # scores = {"dupont": 3, "fscore": 2, "ohlson": None,...}
     # 결측은 None 뿐 아니라 pandas NA/NaN 으로도 올 수 있어 pd.isna 로 함께 거른다.
     # 유효값은 plain int 로 맞춰 Int64/np.int64 비교에서 생기는 문제를 없앤다.
     valid = {k: int(v) for k, v in scores.items() if not pd.isna(v)}
@@ -95,7 +92,7 @@ def integrate(scores: dict) -> str:
     return "No"
 
 
-# 합산 판정 (PM 2026-11-13 추가): 세 모델 점수를 더해 SUM_THRESHOLD 이상이면 매도.
+# 합산 판정: 세 모델 점수를 더해 SUM_THRESHOLD 이상이면 매도.
 # 개수 방식을 포함하는 상위 규칙 — 점수 단계(1점/3점 등)가 판정에 반영된다.
 SUM_THRESHOLD = 4
 
@@ -115,6 +112,6 @@ if __name__ == "__main__":
     # 현진소재 (3,2,2) → 세 모형 모두 악화 → Yes
     # 진성티이씨 (0,0,0) → 악화 0개 → No
     print(run_seoseohi(data, {"stock_code":"053660","buy_date":"2017-06-30"}, "2019-12-30")["verdict"])  # Yes(훼손 우려)
-    print(run_seoseohi(data, {"stock_code":"036890","buy_date":"2016-06-30"}, "2018-06-29")["verdict"])  # No
+    print(run_seoseohi(data, {"stock_code":"036890","buy_date":"2016-06-30"}, "2018-06-29")["verdict"])
 
 

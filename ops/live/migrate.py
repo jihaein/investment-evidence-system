@@ -69,7 +69,7 @@ if problems:
         print(" -", p)
 if args.apply:
     if any("needs a primary" in p for p in problems):
-        raise SystemExit("Not applying: key mismatch would break publishing. Send this output to Claude.")
+        raise SystemExit("Not applying: key mismatch would break publishing. Check the key columns first.")
     sql = (ROOT / "data_pipeline" / "migrations" / "001_serving.sql").read_text(encoding="utf-8")
     with engine.connect() as c:
         c.exec_driver_sql(sql)

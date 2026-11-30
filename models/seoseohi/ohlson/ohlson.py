@@ -30,18 +30,6 @@ ohlson_input_final.csv: 종목 * 거래일. 재무값은 분기마다, 시가총
 """
 
 
-"""
-[남은 일] (2026-10-26 기준)
-1. 본 데이터로 테스트
-   - 본 데이터에 분기별 지배주주 값(순이익 TTM, 자본, 4분기 전 자본)이 없음
-   - 데이터 담당에게 요청 필요. 받으면 입력표만 바꾸고 이 파일은 그대로
-   - 그 전까지는 기존 ohlson_input_final(다날 제외, 분기 갱신)로 분석
-   - build_ohlson_input.py(04 + 05, 연간 갱신)는 사업보고서 공시일 값 대조용
-2. 성능 검증: 백테스트와 2020년 이후 사후 검증 (기준값 r, ω 0.5, s 2%p 조정)
-3. 팀 재검토: ω 0.5 기준(low가 268행뿐), 변화 크기(조금/많이)를 점수에 넣을지
-4. F-Score, DuPont과 합치기
-"""
-
 
 from pathlib import Path
 import pandas as pd
@@ -54,22 +42,22 @@ TEXT_COLUMNS = ["stock_code", "corp_code", "ni_receipt", "bv_t_receipt", "bv_pre
 NUMBER_COLUMNS = ["ni_ttm_used", "bv_t", "bv_prev", "mktcap", "list_shrs"]
 
 # 분석에서 제외할 종목
-EXCLUDE_STOCKS = ["064260"]  # 다날: 매출을 영업수익으로 표시해 본 데이터에서 제외 (PM 결정)
+EXCLUDE_STOCKS = ["064260"]  # 다날: 매출을 영업수익으로 표시해 본 데이터에서 제외
 
 # ω 상태의 순서. 숫자가 클수록 좋은 상태 → 두 날짜의 숫자 차이로 방향을 판정
 STATE_RANK = {"lowest": 0, "low": 1, "high": 2}
 
-# 매수 시점 PBR<1(Prem<0) 종목: ω가 더 떨어질 수 없어 제외하고 RI만으로 점수 (PM 2026-11-13)
+# 매수 시점 PBR<1(Prem<0) 종목: ω가 더 떨어질 수 없어 제외하고 RI만으로 점수
 OMEGA_DROP_IF_BUY_PREM_NEG = True                 # False로 바꾸면 기존 동작
 RI_ONLY_TOL = 0.04                                # RI만 볼 때 하락 기준 4%p
 RI_ONLY_SCORE = {"up": 0, "flat": 0, "down": 2}   # RI만 볼 때 점수
 
 # (RI 방향, ω 방향) → 점수
 # RI(실제 실적)를 주축, ω(주가에서 역산한 시장 기대)를 보조축으로 본다.
-#   - RI 상승 줄은 모두 0점: RI가 오르면 식 구조상 ω가 떨어지기 쉬워서, ω 하락만으로 악화로 보지 않음
-#   - RI 그대로 + ω 하락 = 1점: 실적은 유지, 시장 기대만 나빠짐
-#   - RI 하락 + ω 상승/그대로 = 1점: 실적은 나빠졌지만 시장은 아직 일시적이라고 봄
-#   - RI 하락 + ω 하락 = 2점: 실적과 시장 기대가 함께 나빠짐
+# RI 상승 줄은 모두 0점: RI가 오르면 식 구조상 ω가 떨어지기 쉬워서, ω 하락만으로 악화로 보지 않음
+# RI 그대로 + ω 하락 = 1점: 실적은 유지, 시장 기대만 나빠짐
+# RI 하락 + ω 상승/그대로 = 1점: 실적은 나빠졌지만 시장은 아직 일시적이라고 봄
+# RI 하락 + ω 하락 = 2점: 실적과 시장 기대가 함께 나빠짐
 SCORE_TABLE = {
     ("up", "up"): 0,   ("up", "flat"): 0,   ("up", "down"): 0,
     ("flat", "up"): 0, ("flat", "flat"): 0, ("flat", "down"): 1,
@@ -118,8 +106,8 @@ def add_ohlson_values(df, r, vt):
 
 # step 3. 조건 표시와 ω 상태 분류
 # [발견] RI와 Prem이 둘 다 음수면 ω가 그럴듯해 보여도 방향이 거꾸로 움직인다.
-#   대한광통신 2016-04-05 → 04-06: 주가 상승으로 Prem이 -133억 → -91억으로 개선됐는데
-#   ω는 0.69 → 0.59로 하락 (음수끼리 나눠서 생기는 현상)
+# 대한광통신 → 04-06: 주가 상승으로 Prem이 -133억 → -91억으로 개선됐는데
+# ω는 0.69 → 0.59로 하락 (음수끼리 나눠서 생기는 현상)
 # [발견] RI < 0이고 Prem > 0이면 ω는 수학적으로 항상 1 + r을 넘는다.
 # → 적자이거나 계산이 불안정한 행은 ω 숫자를 쓰지 않고 "최하 상태"로 분류한다.
 
@@ -219,7 +207,7 @@ def state_direction(buy_state, eval_state):
     return "flat"
 
 
-# 변화 크기를 없음 / 조금 / 많이로 분류 (팀 결정 ④). 점수에는 아직 쓰지 않고 기록만
+# 변화 크기를 없음 / 조금 / 많이로 분류. 점수에는 아직 쓰지 않고 기록만
 def change_size(change, small, large):
     size = abs(change)
     if size < small:
@@ -275,7 +263,7 @@ def evaluate_pair(df, stock_code, buy_date, eval_date, max_gap_days, ri_small, r
     out["omega_dir"] = omega_dir
     out["ri_change_size"] = change_size(delta_s, ri_small, ri_large)
 
-    # 매수 시점 PBR<1(Prem<0): ω는 더 떨어질 수 없어 제외하고 RI만으로 점수 (PM 2026-11-13)
+    # 매수 시점 PBR<1(Prem<0): ω는 더 떨어질 수 없어 제외하고 RI만으로 점수
     if OMEGA_DROP_IF_BUY_PREM_NEG and buy["market_premium"] < 0:
         ri_dir_only = direction(delta_s, RI_ONLY_TOL)
         out["omega_dir"] = "excluded"
@@ -314,25 +302,19 @@ def ohlson_compare(table, stock_code, buy_date, now_date,
                          max_gap_days, ri_small, ri_large)
 
 
-# ============================================================
-#  스냅샷(점별) 모드 — Ohlson, 미래정보 차단(look-ahead bias) 방지
-# ------------------------------------------------------------
-#  [왜] 기존 방식은 build_ohlson_input.py 가 04(분기 재무)+05(일별 시총)를 미리 합쳐
-#  만든 큰 일별 입력표(ohlson_input_daily.csv)를 읽었다. 그 표가 몇 달 뒤의 정정을 반영하면
-#  과거 평가에 미래 숫자가 샐 수 있다.
-#
-#  [해법] 데이터팀이 기준일(21개)마다 '그날까지 공시된 분기 재무만' 담은 Ohlson 스냅샷
-#  (04_재무_Ohlson용.csv)을 따로 만들어 줬다. 평가일마다 기준일 ≤ 평가일 인 최신 스냅샷을
-#  골라, 그 폴더의 04 로 TTM·BV(전기)를 만들고(= build_ohlson_input 의 함수 재사용),
-#  시가총액만 일별 시장자료에서 그날 값을 가져와 두 시점(매수일·평가일)만 계산한다.
-#
-#  재무(TTM·BV)는 스냅샷에서 → 미래 정정 유입 불가.
-#  시총은 일별 시장자료에서 그날 값 → 실시간 관측값이라 정정 문제 없음, 정확도는 더 높음.
-#
-#  스냅샷/시장 파일:
-#    <BASE>/추가자료/기준일별_원본/Ohlson/snapshots/<기준일>/04_재무_Ohlson용.csv
-#    <BASE>/추가자료/시장자료/120종목_일별시가총액_2015-11-30_2020-12-31.csv  (stock_code, BAS_DD, MKTCAP)
-# ============================================================
+# 스냅샷(점별) 모드 — Ohlson, 미래정보 차단(look-ahead bias) 방지
+# [왜] 기존 방식은 build_ohlson_input.py 가 04(분기 재무)+05(일별 시총)를 미리 합쳐
+# 만든 큰 일별 입력표(ohlson_input_daily.csv)를 읽었다. 그 표가 몇 달 뒤의 정정을 반영하면
+# 과거 평가에 미래 숫자가 샐 수 있다.
+# [해법] 데이터팀이 기준일(21개)마다 '그날까지 공시된 분기 재무만' 담은 Ohlson 스냅샷
+# (04_재무_Ohlson용.csv)을 따로 만들어 줬다. 평가일마다 기준일 ≤ 평가일 인 최신 스냅샷을
+# 골라, 그 폴더의 04 로 TTM·BV(전기)를 만들고(= build_ohlson_input 의 함수 재사용)
+# 시가총액만 일별 시장자료에서 그날 값을 가져와 두 시점(매수일·평가일)만 계산한다.
+# 재무(TTM·BV)는 스냅샷에서 → 미래 정정 유입 불가.
+# 시총은 일별 시장자료에서 그날 값 → 실시간 관측값이라 정정 문제 없음, 정확도는 더 높음.
+# 스냅샷/시장 파일
+# <BASE>/추가자료/기준일별_원본/Ohlson/snapshots/<기준일>/04_재무_Ohlson용.csv
+# <BASE>/추가자료/시장자료/120종목_일별시가총액__.csv (stock_code, BAS_DD, MKTCAP)
 
 OHLSON_SNAPSHOT_REL = Path("추가자료") / "기준일별_원본" / "Ohlson" / "snapshots"
 PRICE_REL = Path("추가자료") / "시장자료" / "120종목_일별시가총액_2015-11-30_2020-12-31.csv"
@@ -463,8 +445,8 @@ def _ohlson_point(snapshot_dir, mkt, stock_code, asof_date, max_gap_days=7):
 
 
 # 스냅샷 기반 매수일·평가일 Ohlson 비교 (미래정보 차단판)
-#   기존 add_ohlson_values → add_flags → add_omega_state → decide_interpretable → evaluate_pair
-#   를 두 줄짜리(매수/평가) 표에 그대로 적용한다. 점수 로직은 손대지 않는다.
+# 기존 add_ohlson_values → add_flags → add_omega_state → decide_interpretable → evaluate_pair
+# 를 두 줄짜리(매수/평가) 표에 그대로 적용한다. 점수 로직은 손대지 않는다.
 def ohlson_compare_pit(base_dir, stock_code, buy_date, now_date,
                        r=0.05, vt=0, omega_high=0.5, hold_rules=None,
                        max_gap_days=7, ri_small=0.02, ri_large=0.05, *, market=None):

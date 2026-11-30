@@ -45,7 +45,7 @@ CONFIGS = [(0.5, 5, "off"), (0.5, 5, "share"), (0.5, 3, "off"), (0.75, 5, "off")
 
 
 # 1. 날짜별 펀더멘털 점수 조회
-#    공식 함수와 같은 규칙: F-Score는 그날까지 공시된 최근 보고서, Ohlson은 그날 행
+# 공식 함수와 같은 규칙: F-Score는 그날까지 공시된 최근 보고서, Ohlson은 그날 행
 
 class FundamentalLookup:
     def __init__(self, by_stock):
@@ -150,7 +150,7 @@ def build_holds(by_stock):
     return holds
 
 
-# 경보 이후 확인 시점의 0/1 값 (NaN = 점수 없음): F-Score ≥ 1, Ohlson ≥ 1, 둘 중 하나라도 ≥ 1
+# 경보 이후 확인 시점의 값 (NaN = 점수 없음): F-Score ≥ 1, Ohlson ≥ 1, 둘 중 하나라도 ≥ 1
 def outcomes(look, cache, code, b, t, lead, n):
     t2 = t + lead
     if t2 >= n:

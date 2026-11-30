@@ -39,7 +39,7 @@ def publish(release_dir, pointer_file, *, accept_review=False):
                         if a.get(c)!=b.get(c):
                             changes.append({'file':name,'key':list(key),'column':c,'before':a.get(c),'after':b.get(c)})
             elif before!=after:
-                # 09 permits repeated rows: preserve complete before/after arrays,
+                # 09 permits repeated rows: preserve complete before/after arrays
                 # rather than invent a uniqueness key that loses transactions.
                 changes.append({'file':name,'type':'MULTISET_WITH_ORDER','before':before,'after':after})
         payload={'release_dir':str(release),'previous_release_dir':previous,

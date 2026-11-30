@@ -1,17 +1,16 @@
 # Daily KRX/DART refresh in the cloud (replaces the Mac launchd job once it has run cleanly).
-#
 # Setup (once): Settings → Secrets and variables → Actions
-#   Secrets:   SUPABASE_DB_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OPENDART_API_KEY, KRX_ID, KRX_PW
-#              optional: UI_SUPABASE_URL, UI_SUPABASE_SERVICE_ROLE_KEY (ReThinking_UI project: prices for the app)
-#   Variable:  CLOUD_SCHEDULE_ENABLED = true   (only after a manual run succeeded and the Mac job is unloaded;
-#              two runners must never publish at the same time)
+# Secrets: SUPABASE_DB_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, OPENDART_API_KEY, KRX_ID, KRX_PW
+# optional: UI_SUPABASE_URL, UI_SUPABASE_SERVICE_ROLE_KEY (ReThinking_UI project: prices for the app)
+# Variable: CLOUD_SCHEDULE_ENABLED = true (only after a manual run succeeded and the Mac job is unloaded; two runners
+# must never publish at the same time)
 # Manual run: Actions → daily-refresh → Run workflow.
 # Failures: GitHub e-mails the repo owner when a run fails (Settings → Notifications → Actions).
 name: daily-refresh
 
 # Started by Supabase pg_cron through workflow_dispatch (ops/cloud/github_cron.sql): 19:30 and 22:30 KST Mon-Fri,
-# 08:30 KST Mon-Fri. GitHub's own `schedule:` never fired on this repo (2026-11-23), and keeping both would start
-# each run twice once it did.
+# 08:30 KST Mon-Fri. GitHub's own `schedule:` never fired on this repo, and keeping both would start each run twice
+# once it did.
 on:
   workflow_dispatch:
     inputs:
@@ -97,8 +96,8 @@ jobs:
         run: python -u -m data_pipeline.scheduled_refresh --once
 
       # 급락 감지 (models/sudden/events.py rule) for the 120 stocks → ReThinking_UI drop_events. Before the cloud save so
-      # the per-session 등락률 files it fetches (rawdata/추가자료/시장자료/fluc) are kept. Its own step: a KRX hiccup
-      # here does not fail the refresh, and the UI keeps yesterday's events until the next run.
+      # the per-session 등락률 files it fetches (rawdata/추가자료/시장자료/fluc) are kept. Its own step: a KRX hiccup here does
+      # not fail the refresh, and the UI keeps yesterday's events until the next run.
       - name: Upload 급락 events to the UI
         if: ${{ !inputs.krx_check && env.UI_SUPABASE_URL != '' }}
         continue-on-error: true

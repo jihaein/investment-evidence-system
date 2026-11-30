@@ -139,7 +139,7 @@ def decide_paths(candidates, graph, message, endpoints, link, cfg, generate):
     try:
         raw = generate(prompt, json.dumps(payload, ensure_ascii=False), schema, model=audit["model"])
     except Exception as exc:
-        # The S4 adapter exposes sanitized ProviderError messages. Other providers may expose credentials.
+        # The adapter exposes sanitized ProviderError messages. Other providers may expose credentials.
         reason = str(exc) if isinstance(exc, ProviderError) else "provider_error"
         audit.update(method="none", outcome="provider_error", selected=[], fallback=False,
                      error_reason=reason, reasons={cid: reason for cid in ids})

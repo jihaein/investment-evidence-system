@@ -18,9 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# what the app reads/writes (ReThinking_UI app/ + db/functions/, 2026-11-23), who fills it, and whether rows are expected
+# what the app reads/writes, who fills it, and whether rows are expected
 TABLES = [
-    # table,              filled by,                                        rows expected, signed-out may read
+    # table, filled by, rows expected, signed-out may read
     ("price_daily",       "investment-evidence-system push_prices",        True,  False),
     ("stock_names",       "investment-evidence-system push_prices",        True,  False),
     ("holding_signals",   "investment-evidence-system push_signals",       False, False),

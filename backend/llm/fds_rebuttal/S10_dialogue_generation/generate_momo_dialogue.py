@@ -192,7 +192,7 @@ def prepare_request(context):
         raise ValueError("missing_required_evidence: S9 references and facts differ")
     quotes = {}
     indirect = []
-    # Only combine comparable observations cited by the same evaluated S9 item.
+    # Only combine comparable observations cited by the same evaluated item.
     sections = [("rebuttal", row) for row in t["rebuttal"]]
     sections += [(key, row.get("evaluation") or {}) for key in ("grounds", "claim") for row in t[key]]
     sections += [("backing", row) for row in t["backing"]]
@@ -247,7 +247,7 @@ def prepare_request(context):
         else:
             wording = f"‘{text}’에 해당하는 상황인지 확인할 근거가 있어?"
         questions.append(dict(candidate, question=wording, topic_terms=question_terms(text)))
-    # Attach provenance at the point of use; keep the original S9 object untouched.
+    # Attach provenance at the point of use; keep the original object untouched.
     speech = dict(t)
     for key in ("claim", "grounds", "out_of_scope"):
         speech[key] = [dict(r, source_kind="investor_speech" if r.get("span") else "unverified",
@@ -256,7 +256,7 @@ def prepare_request(context):
         dict(r, source_kind="inferred_not_spoken") for r in t["warrant"]["side_assumptions"]])
     speech["backing"] = [dict(r, source_kind="conditional_relation") for r in t["backing"]]
     # Reserve at most two of the four sentences for evidence. Use the first
-    # eligible item in S9 order within each role, with support first for mixed.
+    # eligible item in order within each role, with support first for mixed.
     selected = {}
     roles = []
     if context["decision"] == "mixed":

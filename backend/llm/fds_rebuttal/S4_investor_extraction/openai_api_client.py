@@ -54,7 +54,7 @@ def capture_calls():
 
 
 def _record_call(event):
-    # CALLS is retained for older diagnostics only. Runtime aggregation uses capture_calls().
+    # CALLS is retained for older diagnostics only. Runtime aggregation uses capture_calls.
     CALLS.append(event)
     recorder = _ACTIVE_RECORDER.get()
     if recorder is not None:

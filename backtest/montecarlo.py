@@ -25,23 +25,23 @@ DEFAULT_TRIGGER = {"Yes(훼손 우려)"}
 DEFAULT_STOP_PCT = 0.20              # 단순손절 기준: -20%
 
 # 매수일과 기준선 날짜를 구분한다 (하나로 쓰면 첫 판정이 틀어짐)
-# entry_date  : 실제 매수일(엔진 보유 시작). 단순손절은 이 날 대비 낙폭을 잰다.
+# entry_date: 실제 매수일(엔진 보유 시작). 단순손절은 이 날 대비 낙폭을 잰다.
 # baseline_date: 서서히 '기준선'. 매수 직후엔 아직 점수화할 재무가 없어서(첫 스냅샷
-#                2015-12 는 지원파일이 비어 FY2014 를 못 매긴다), 매수 후 처음으로
-#                점수가 나오는 기준일(FY2015 공시분 = 2016-04-01)을 기준선으로 쓴다.
-#                "1월에 샀고, 첫 사업보고서(≈4월)부터 재무 훼손을 지켜본다"는 의미.
+# 2015-12 는 지원파일이 비어 FY2014 를 못 매긴다), 매수 후 처음으로
+# 점수가 나오는 기준일을 기준선으로 쓴다.
+# "1월에 샀고, 첫 사업보고서(≈4월)부터 재무 훼손을 지켜본다"는 의미.
 DEFAULT_ENTRY_DATE = "2016-01-04"
 DEFAULT_BASELINE_DATE = "2016-04-01"
 DEFAULT_GATE_LOOKBACK = 120         # 가격 게이트: 최근 120 거래일(약 6개월) 추세를 본다
 
 
-#  가격 게이트 (threshold 모델의 간단한 대체물) — 기본 OFF (실데이터 검증상 역효과)
-# [검증] 21스냅샷 실데이터에서 최근 120일(6개월) 추세 게이트는 현금대체를 악화시켰다:
-#   이 종목군은 평균회귀가 강해 "6개월 하락"이 '더 하락'이 아니라 '반등'을 예고한다.
-#   → 게이트를 켜면 가장 많이 빠진(가장 잘 튀는) 종목만 골라 팔게 되어 손해.
-#   진짜 '하락 추세' 필터는 각 종목의 평소 변동성 대비로 보는 threshold(CUSUM) 모델의 몫.
-#   참고: 이벤트 스터디상 신호는 ~2년 지평에서만 맞았으므로 lookback 을 길게(≈500일) 주면
-#   결과가 달라질 수 있다(실험용). 기본값은 끈 상태로 둔다.
+# 가격 게이트 (threshold 모델의 간단한 대체물) — 기본 OFF (실데이터 검증상 역효과)
+# [검증] 21스냅샷 실데이터에서 최근 120일(6개월) 추세 게이트는 현금대체를 악화시켰다
+# 이 종목군은 평균회귀가 강해 "6개월 하락"이 '더 하락'이 아니라 '반등'을 예고한다.
+# → 게이트를 켜면 가장 많이 빠진(가장 잘 튀는) 종목만 골라 팔게 되어 손해.
+# 진짜 '하락 추세' 필터는 각 종목의 평소 변동성 대비로 보는 threshold(CUSUM) 모델의 몫.
+# 참고: 이벤트 스터디상 신호는 ~2년 지평에서만 맞았으므로 lookback 을 길게(≈500일) 주면
+# 결과가 달라질 수 있다(실험용). 기본값은 끈 상태로 둔다.
 # "떨어지고 있는가?" — 서서히(재무)가 Yes 여도, 가격이 이미 반등 중이면 팔지 않는다.
 def is_falling(grid, stock, date, lookback=DEFAULT_GATE_LOOKBACK):
     """date 까지 최근 lookback 거래일 누적수익률이 음수면 '아직 하락 중'(=매도 confirm).
@@ -54,7 +54,7 @@ def is_falling(grid, stock, date, lookback=DEFAULT_GATE_LOOKBACK):
     return trailing < 0
 
 
-#  점수 캐시 (속도) — (base, 종목, 기준선, 평가일) 세 모델 점수는 결정적이라 한 번만 계산.
+# 점수 캐시 (속도) — (base, 종목, 기준선, 평가일) 세 모델 점수는 결정적이라 한 번만 계산.
 # 두 판정 방식(개수/합산)이 같은 캐시를 공유한다 (판정은 점수에서 그때그때 뽑는다).
 _VERDICT_CACHE = {}   # 이름은 유지하되 '판정 문자열'이 아니라 '세 모델 점수'를 저장
 
@@ -77,7 +77,7 @@ def clear_verdict_cache():
     _VERDICT_CACHE.clear()
 
 
-#  전략별 매도 스케줄
+# 전략별 매도 스케줄
 
 def stoploss_schedule(basket, stop_pct=DEFAULT_STOP_PCT, start=DEFAULT_ENTRY_DATE, end_date=None):
     """단순손절: 진입(entry) 대비 누적수익률이 -stop_pct 밑으로 처음 내려간 거래일에 매도."""
@@ -118,7 +118,7 @@ def seoseohi_schedule(base_dir, ksic, stocks, grid,
     return schedule
 
 
-#  세 전략 한 번에 
+# 세 전략 한 번에
 
 def run_three_strategies(grid, basket_codes, base_dir, ksic,
                          entry_date=DEFAULT_ENTRY_DATE, baseline_date=DEFAULT_BASELINE_DATE,
@@ -140,7 +140,7 @@ def run_three_strategies(grid, basket_codes, base_dir, ksic,
     return {name: run_strategy(basket, sch, end_date=end_date, start_date=entry_date) for name, sch in schedules.items()}, schedules
 
 
-#  20종목 × 10회 무작위 바스켓 
+# 20종목 × 10회 무작위 바스켓
 
 def run_montecarlo(grid, base_dir, ksic=None, n_pick=20, n_runs=10, seed=0,
                    entry_date=DEFAULT_ENTRY_DATE, baseline_date=DEFAULT_BASELINE_DATE,
@@ -196,10 +196,10 @@ def run_montecarlo(grid, base_dir, ksic=None, n_pick=20, n_runs=10, seed=0,
     return detail, summary.loc[order]
 
 
-#  Phase 3 — 매도 사후분석: 판 종목이 '판 뒤에' 실제로 어떻게 됐나
+# Phase 3 — 매도 사후분석: 판 종목이 '판 뒤에' 실제로 어떻게 됐나
 # 서서히가 판 모든 종목에 대해, 안 팔고 끝까지 들고 있었으면 났을 수익률(R_hold)을 기록한다.
-#   R_hold << 0  → 판 뒤 폭락 = '재앙 회피'(좋은 매도)
-#   R_hold >> 0  → 판 뒤 급등 = '놓친 반등'(성급한 매도, 비싼 오판)
+# R_hold << 0 → 판 뒤 폭락 = '재앙 회피'(좋은 매도)
+# R_hold >> 0 → 판 뒤 급등 = '놓친 반등'(성급한 매도, 비싼 오판)
 def sell_study(grid, base_dir, ksic=None, n_pick=20, n_runs=10, seed=0, years=4,
                trigger=DEFAULT_TRIGGER, baseline_date=DEFAULT_BASELINE_DATE,
                entry_date=DEFAULT_ENTRY_DATE, price_gate=False, mode="count"):

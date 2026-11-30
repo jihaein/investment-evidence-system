@@ -114,7 +114,7 @@ def test_alert_date_comes_from_the_packet_when_it_is_there():
     assert aw.alert_date_of({"alert_date": "nope"}, "2026-11-22T14:00:00Z") == "2026-11-22"
 
 
-# ── S10: the worker runs run_mixed_pipeline.py and stores 루온's line next to the Toulmin result
+# ──: the worker runs run_mixed_pipeline.py and stores 루온's line next to the Toulmin result
 
 def test_stage_models_are_the_pipelines_own():
     models = aw.stage_models()
