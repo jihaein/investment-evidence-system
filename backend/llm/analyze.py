@@ -40,7 +40,7 @@ import build_pack as bp  # noqa: E402
 PROMPT_PATH = HERE / "prompts" / "analysis.md"
 CASES_PATH = HERE / "cases" / "analysis_cases.json"
 RUNS_DIR = HERE / "runs"
-DEFAULT_MODEL = "gpt-4.1-mini"                               # .env의 OPENAI_MODEL이 있으면 그것을 쓴다
+DEFAULT_MODEL = "gpt-4.1-mini"  # env의 OPENAI_MODEL이 있으면 그것을 쓴다
 
 # 주장 유형 → (설명, 확인할 모델). 지시문과 확인 코드가 이 표 하나를 같이 쓴다
 CLAIM_TYPES = {
@@ -73,9 +73,7 @@ REPAIR_MESSAGE = ("방금 답에서 아래 문제가 확인됐습니다. 지시�
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
-# =============================================================================
 # 1. 보낼 내용 만들기
-# =============================================================================
 
 def claim_types_text():
     lines = ["| 유형 | 뜻 | 확인할 모델 | 볼 근거 |", "|---|---|---|---|"]
@@ -188,9 +186,7 @@ def assessment_schema(pack):
     }
 
 
-# =============================================================================
 # 2. OpenAI 호출
-# =============================================================================
 
 def load_env():
     try:
@@ -221,9 +217,7 @@ def call_openai(messages, schema, model, client=None):
     return json.loads(msg.content), tokens
 
 
-# =============================================================================
 # 3. 답 확인 (코드)
-# =============================================================================
 
 def numbers_in(text):
     return set(NUMBER.findall(text or ""))
@@ -244,7 +238,7 @@ def validate_assessment(assessment, pack):
                 for e in ((pack["inputs"].get("propositions") or {}).get("evidence") or [])}
     for c in assessment["claims"]:
         cid = c["id"]
-        c.setdefault("proposition_ids", [])                   # 경제명제 칸이 없던 예전 답도 같은 규칙으로 본다
+        c.setdefault("proposition_ids", [])
         c.setdefault("graph_note", "")
         expected_models = CLAIM_TYPES.get(c["type"], ("", [], ""))[1]
         if sorted(c["models_to_check"]) != sorted(expected_models):
@@ -296,7 +290,7 @@ def validate_assessment(assessment, pack):
         if "gate" in c["models_to_check"] and gate_alarm_in_hold(pack) and c.get("evidence_stance") == "좋음":
             issues.append(f"오류: {cid} 보유 중 가격 경보가 켜졌는데(GT 근거) 근거 방향을 '좋음'으로 봄. "
                           "경보는 주가가 약해진 때가 있었다는 뜻이라 나쁨, 다른 근거와 방향이 다르면 엇갈림")
-        if c.get("claim_stance") and c.get("evidence_stance"):         # 예전 답에는 이 칸이 없다
+        if c.get("claim_stance") and c.get("evidence_stance"):
             ok = expected_verdicts(c["claim_stance"], c["evidence_stance"])
             if c["verdict"] not in ok:                            # 어느 쪽이 틀렸는지는 모르므로 판정을 정해 주지 않는다
                 issues.append(f"오류: {cid} 주장 방향 '{c['claim_stance']}', 근거 방향 '{c['evidence_stance']}'와 "
@@ -318,9 +312,7 @@ def validate_assessment(assessment, pack):
     return issues
 
 
-# =============================================================================
 # 4. 실행·저장·채점
-# =============================================================================
 
 def has_errors(issues):
     return any(i.startswith("오류") for i in issues)
@@ -430,7 +422,7 @@ if __name__ == "__main__":
     ap.add_argument("--dry-run", action="store_true", help="API를 부르지 않고 보낼 내용만 보여 준다")
     ap.add_argument("--cases", action="store_true", help="cases/analysis_cases.json의 시험 사례를 모두 돌려 채점한다")
     args = ap.parse_args()
-    load_env()                                               # --graph일 때 NEO4J_*도 .env에서 읽는다
+    load_env()  # graph일 때 NEO4J_*도.env에서 읽는다
 
     if args.cases:
         run_cases(args.model)

@@ -103,7 +103,7 @@ def _run(request, output, *, call_recorder, extract=None, select=None, nuance=No
             job = pipeline.create_run(request, session, turn, runs=output,
                                       last_question_cc_id=request.get("last_question_cc_id"))
             metrics["run_id"] = job.name
-            # execute() already forwards S6 context to S7/S8; retain audit files and hashes.
+            # execute already forwards context to/; retain audit files and hashes.
             real_s4, real_s5, real_s6 = pipeline.run_s4, pipeline.run_s5, pipeline.run_s6
             real_s7, real_s8, real_assessment = pipeline.run_s7, pipeline.run_s8, pipeline.run_assessment
             for name, fn in [("S4", real_s4), ("S5", real_s5), ("S6", real_s6),

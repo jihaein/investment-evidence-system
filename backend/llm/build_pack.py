@@ -72,7 +72,6 @@ DIR_KO = {"up": "상승", "down": "하락", "flat": "그대로"}
 SIZE_KO = {"none": "2%p 미만", "small": "2~5%p", "large": "5%p 이상"}
 
 
-# 1.
 # JSON에 넣을 수 있는 값으로 바꿈 (NaN·NA·NaT → null / numpy 숫자 → 파이썬 숫자 / 날짜 → "YYYY-MM-DD")
 def clean(v):
     if v is None:
@@ -242,7 +241,6 @@ def gate_block(row, card):
 
 
 
-# 3.
 def data_period():
     prices = pd.concat(rm.threshold_module().prepared_prices().values(), ignore_index=True)
     return {"from": clean(prices["trade_date"].min()), "to": clean(prices["trade_date"].max())}

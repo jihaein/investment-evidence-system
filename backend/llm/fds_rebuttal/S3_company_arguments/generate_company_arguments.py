@@ -1,5 +1,5 @@
 # 프로토타입 구현을 위해 미승인(draft) 화살표 카드도
-# S3 기업 논증 생성에 사용함.
+# 기업 논증 생성에 사용함.
 # 이는 카드의 승인이나 인과관계 입증을 의미하지 않음.
 """Generate the latest 120-company S3 snapshots from the project's 데이터 CSV."""
 import argparse

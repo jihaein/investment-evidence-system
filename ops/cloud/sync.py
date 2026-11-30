@@ -45,7 +45,7 @@ SKIP_DIRS = {"__pycache__", ".run.lock", ".ipynb_checkpoints"}
 WORKERS = 8
 
 
-# ---------------------------------------------------------------- storage
+# storage
 class Store:
     def __init__(self, url, key, bucket):
         self.base = url.rstrip("/") + "/storage/v1"
@@ -58,7 +58,7 @@ class Store:
         if not hasattr(self.local, "s"):
             s = requests.Session()
             s.headers["apikey"] = self.key
-            if self.key.startswith("eyJ"):          # legacy JWT keys also go in Authorization;
+            if self.key.startswith("eyJ"):  # legacy JWT keys also go in Authorization
                 s.headers["Authorization"] = f"Bearer {self.key}"   # new sb_secret_ keys use apikey only
             self.local.s = s
         return self.local.s
@@ -132,7 +132,7 @@ class Store:
         self.put(key, gzip.compress(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode()))
 
 
-# ---------------------------------------------------------------- datasets
+# datasets
 def load_datasets(only=None):
     config = json.loads((HERE / "datasets.json").read_text(encoding="utf-8"))
     datasets = []
@@ -223,7 +223,7 @@ def blob_keys(sha, parts):
     return [base] if parts == 1 else [f"{base}.p{i}" for i in range(parts)]
 
 
-# ---------------------------------------------------------------- commands
+# commands
 def local_manifest(dataset, cache):
     files = scan(dataset)
     manifest = {}
@@ -242,7 +242,7 @@ def push(store, datasets, cache):
     try:
         for dataset in datasets:
             if dataset.get("archived"):
-                continue                      # cloud-only: the local copy was removed on purpose
+                continue
             files, manifest = local_manifest(dataset, cache)
             if not files:
                 print(f"- {dataset['name']}: no files at {dataset['root']} (skipped)")

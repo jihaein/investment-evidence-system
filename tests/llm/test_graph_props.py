@@ -37,7 +37,7 @@ PATH_ROW = {
 }
 
 
-# ---------------------------------------------------------------------------- 가짜 OpenAI·Neo4j
+# 가짜 OpenAI·Neo4j
 
 class FakeOpenAI:
     def __init__(self, links):
@@ -75,7 +75,7 @@ def block(links=(LINK,), **kw):
     return gp.build_block(OPINION, client=FakeOpenAI(list(links)), store=FakeStore(**kw))
 
 
-# ---------------------------------------------------------------------------- 구절 뽑기·경로 근거
+# 구절 뽑기·경로 근거
 
 def test_extract_schema_is_strict():
     s = gp.extract_schema()
@@ -180,7 +180,7 @@ def test_search_settings_reach_the_store():
                               "max_checks": gp.MAX_CHECKS}
 
 
-# ---------------------------------------------------------------------------- 근거 묶음·분석 단계
+# 근거 묶음·분석 단계
 
 @pytest.fixture(scope="module")
 def graph_pack():
@@ -264,7 +264,7 @@ def test_pr_ids_are_rejected_when_the_pack_has_none():
     assert any("묶음에 없는 경제명제 ID" in i for i in errors(issues))
 
 
-# ---------------------------------------------------------------------------- 실제 연결 (선택)
+# 실제 연결 (선택)
 
 @pytest.mark.skipif(os.getenv("GRAPH_LIVE") != "1", reason="GRAPH_LIVE=1일 때만 실제 Supabase 그래프·OpenAI를 부른다")
 def test_live_graph_finds_the_raw_material_path():

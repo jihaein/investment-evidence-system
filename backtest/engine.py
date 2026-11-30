@@ -46,7 +46,7 @@ def load_daily_price(base_dir=None) -> pd.DataFrame:
 # step 6: putting everything together in a function
 def run_strategy(basket, sell_schedule, recovery_rate=1.0, reinvest=False, end_date=None, start_date="2016-01-04"):
 
-    # 1. day-0 setup   ← compute n, investable, per_stock, holdings, cash
+    # 1. day-0 setup ← compute n, investable, per_stock, holdings, cash
     n = len(basket.columns)  # number of stock codes listed
     investable = INITIAL_CASH / (1 + COST_RATE)
 
@@ -75,7 +75,7 @@ def run_strategy(basket, sell_schedule, recovery_rate=1.0, reinvest=False, end_d
         if last is not None and last < window_end:
             delist_dates[s] = last
 
-    # 2. daily loop  (dates, the loop, record W)
+    # 2. daily loop (dates, the loop, record W)
     records = []
     for date in dates:
         # update cash with daily interest

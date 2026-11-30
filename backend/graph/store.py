@@ -35,7 +35,7 @@ class GraphStore:
         self.ids = ids
         self.matrix = matrix / np.linalg.norm(matrix, axis=1, keepdims=True)
 
-    # ------------------------------------------------------------------ 유사도
+    # 유사도
     def scores(self, vector):
         v = np.asarray(vector, dtype=np.float64)
         v = v / np.linalg.norm(v)
@@ -50,7 +50,6 @@ class GraphStore:
         (node_id, score), = self.top(vector, 1)
         return {"node_id": node_id, "label": self.nodes[node_id]["label_ko"], "score": round(score, 3)}
 
-    # ------------------------------------------------------------------ 경로
     def _shortest(self, start, max_hops):
         """start에서 닿는 노드마다 가장 짧은 경로(관계 목록). 같은 길이면 edge_id 순으로 먼저 찾은 것."""
         paths = {start: []}
@@ -114,7 +113,7 @@ class GraphStore:
         return [{**self._node(v), "direction": d, "edge_ids": ids} for (v, d), ids in ordered[:limit]]
 
 
-# ---------------------------------------------------------------------- 읽어 오기
+# 읽어 오기
 
 def load_from_db(url, model):
     """Supabase(Postgres)의 fds_* 표에서 그래프와 임베딩을 읽는다."""

@@ -58,7 +58,7 @@ def test_the_market_falling_as_much_is_not_a_drop():
 
 
 def test_an_ex_dividend_day_is_not_judged():
-    # 038070 2018-12-27 in the research file: close -6.45%, 등락률 -1.46% (the base price was adjusted)
+    # 038070 in the research file: close -6.45%, 등락률 -1.46% (the base price was adjusted)
     days = sessions(160)
     closes = walk(159, 3) ; closes.append(closes[-1] * 0.9355)
     fluc = list((pd.Series(closes).pct_change() * 100).fillna(0)) ; fluc[-1] = -1.46

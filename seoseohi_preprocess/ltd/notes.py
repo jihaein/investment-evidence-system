@@ -1,5 +1,5 @@
-# Vendored from work/kq120_2026_fill (2026-11-12 engine that produced the delivered LTD fills).
-# Only I/O was changed (document path / statement totals are passed in); parsing rules are unchanged.
+# Vendored from work/kq120_2026_fill. Only I/O was changed (document path / statement totals are passed in); parsing
+# rules are unchanged.
 import re
 from . import dartdoc as D
 STMT=re.compile(r'부채총계|자산총계|영업활동|자본총계|기초자본|전기초|당기초|매출액|매출원가')

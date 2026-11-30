@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PIPELINE = ROOT / "backend" / "llm" / "fds_rebuttal"
 KST = ZoneInfo("Asia/Seoul")
 MAX_ATTEMPTS = 3
-TIMEOUT_SECONDS = int(os.environ.get("REBUTTAL_TIMEOUT_SECONDS") or 900)   # one packet, S4 through S10
+TIMEOUT_SECONDS = int(os.environ.get("REBUTTAL_TIMEOUT_SECONDS") or 900)  # one packet, through
 
 
 def stage_models():

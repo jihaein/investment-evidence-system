@@ -48,13 +48,13 @@ OUTPUT_FILE = DATA_DIR / "ohlson_input_daily.csv"
 CORRECTION_FILE = DATA_DIR / "04_수정내역.csv"
 
 # BV(전기)를 무엇으로 볼지
-#   "same_quarter_last_year": 4분기 전 같은 분기말 자본 (TTM 기간이 시작할 때의 자본. 기본값)
-#   "prior_fy_end":           직전 사업연도 말 자본
+# "same_quarter_last_year": 4분기 전 같은 분기말 자본 (TTM 기간이 시작할 때의 자본. 기본값)
+# "prior_fy_end": 직전 사업연도 말 자본
 BV_PREV_MODE = "same_quarter_last_year"
 
 # TTM 4개 분기(또는 BV 비교)에 연결·별도가 섞일 때
-#   True:  분기마다 그 분기 기준 값을 그대로 쓰고, ttm_basis_mixed 표시만 남긴다
-#   False: 계산하지 않고 유보한다 (계약서 "한 계산에 섞지 않음")
+# True: 분기마다 그 분기 기준 값을 그대로 쓰고, ttm_basis_mixed 표시만 남긴다
+# False: 계산하지 않고 유보한다 (계약서 "한 계산에 섞지 않음")
 ALLOW_MIXED_BASIS_TTM = True
 
 DELISTED = {"052270": "2017-04-12"}     # 상장폐지 종목과 폐지일 (우전앤한단)
@@ -154,7 +154,7 @@ def add_ttm_and_bv_prev(q, bv_prev_mode, allow_mixed):
         out = add_lag(out, n, ["ni_q", "fs_div"])
     out = add_lag(out, 4, ["bv_t", "fs_div"])
 
-    # ---- NI TTM ----
+    # NI TTM
     ni_cols = ["ni_q", "ni_q_lag1", "ni_q_lag2", "ni_q_lag3"]
     all_present = out[ni_cols].notna().all(axis=1)          # 4개 분기가 모두 있는가
     same_basis = (                                           # 4개 분기가 모두 같은 기준인가
@@ -176,14 +176,14 @@ def add_ttm_and_bv_prev(q, bv_prev_mode, allow_mixed):
     if not allow_mixed:
         out.loc[all_present & ~same_basis, "ttm_reason"] = "ttm_basis_mixed"
 
-    # ---- BV(전기) ----
+    # BV(전기)
     if bv_prev_mode == "prior_fy_end":
         out["bv_prev"] = out["bv_prior_fy_end"]
         out["bv_prev_source"] = "prior_fy_end"
         out["bv_prev_basis_mixed"] = False                   # 같은 보고서 안의 값이라 항상 같은 기준
     else:
         # 4분기: "4분기 전 같은 분기말" = "직전 사업연도 말"이라 이번 보고서의 전기말 값을 쓴다
-        #        (같은 보고서 안의 값이라 기준이 항상 같다. 2015년 4분기도 계산 가능)
+        # (같은 보고서 안의 값이라 기준이 항상 같다. 2015년 4분기도 계산 가능)
         # 1~3분기: 4분기 전 행의 분기말 자본을 쓴다
         is_q4 = out["quarter"] == 4
         lag4_present = out["bv_t_lag4"].notna()
@@ -216,7 +216,7 @@ def build_daily(prices, q):
     )
     merged = merged.sort_values(["stock_code", "trade_date"]).reset_index(drop=True)
 
-    # ---- ohlson.py가 읽는 컬럼 이름으로 맞춘다 ----
+    # ohlson.py가 읽는 컬럼 이름으로 맞춘다
     daily = pd.DataFrame({
         "trade_date": merged["trade_date"].dt.strftime("%Y-%m-%d"),
         "stock_code": merged["stock_code"],
@@ -237,12 +237,12 @@ def build_daily(prices, q):
         "bv_prev_receipt": merged["rcept_no"],
         "mktcap": merged["mktcap"],
         "list_shrs": pd.NA,
-        # 연결·별도가 섞인 계산인지 
+        # 연결·별도가 섞인 계산인지
         "ttm_basis_mixed": merged["ttm_basis_mixed"].fillna(False).astype(bool),
         "bv_prev_basis_mixed": merged["bv_prev_basis_mixed"].fillna(False).astype(bool),
     })
 
-    # ---- 빈 이유 (여러 개면 | 로 이어 붙임) ----
+    # 빈 이유 (여러 개면 | 로 이어 붙임)
     reasons = pd.Series("", index=daily.index)
 
     def add_reason(mask, name):
@@ -259,7 +259,7 @@ def build_daily(prices, q):
         add_reason((daily["stock_code"] == code) & (merged["trade_date"] > pd.Timestamp(date)), "after_delisting")
     daily["missing_reason"] = reasons.str.rstrip("|")
 
-    # ---- 사용 가능 여부와 자본잠식 ----
+    # 사용 가능 여부와 자본잠식
     ready = daily[["ni_ttm_used", "bv_t", "bv_prev", "mktcap"]].notna().all(axis=1) & (daily["missing_reason"] == "")
     daily["input_ready"] = ready.map({True: "true", False: "false"})
     daily["input_ready_strict"] = daily["input_ready"]     # ohlson.py가 이 컬럼으로 거른다
@@ -297,14 +297,13 @@ def compare_q4_with_annual(q, annual_path):
                  "ni_ttm", "ni_annual", "diff", "diff_pct", "cause"]]
 
 
-# 실행
 
 if __name__ == "__main__":
     pd.set_option("display.max_columns", None)
     pd.set_option("display.width", None)
     pd.set_option("display.float_format", "{:,.0f}".format)
 
-    # ---- 1. 04번 ----
+    # 1. 04번
     q = load_quarterly(QUARTERLY_FILE)
     print("[04번 분기 재무]")
     print("행 수:", len(q), "(기대 380 = 19종목 × 20분기)")
@@ -312,13 +311,13 @@ if __name__ == "__main__":
     print("중복 (종목+연도+분기):", q.duplicated(["stock_code", "bsns_year", "quarter"]).sum(), "(기대 0)")
     print("available_from 빈칸:", q["available_from"].isna().sum())
 
-    # ---- 1-1. 우리가 확인한 수정 적용 ----
+    # 1-1. 우리가 확인한 수정 적용
     if CORRECTION_FILE.exists():
         print()
         print("[수정 내역 적용]")
         q = apply_corrections(q, CORRECTION_FILE)
 
-    # ---- 2. TTM·BV(전기) ----
+    # 2. TTM·BV(전기)
     q = add_ttm_and_bv_prev(q, BV_PREV_MODE, ALLOW_MIXED_BASIS_TTM)
     print()
     print("[TTM·BV(전기)] BV 기준:", BV_PREV_MODE, "/ 기준 섞임 허용:", ALLOW_MIXED_BASIS_TTM)
@@ -342,7 +341,7 @@ if __name__ == "__main__":
         print()
         print("[대조] 04A 파일이 없어 건너뜀")
 
-    # ---- 3. 05번과 합치기 ----
+    # 3. 05번과 합치기
     prices = load_prices(PRICE_FILE)
     daily = build_daily(prices, q)
 
@@ -368,7 +367,7 @@ if __name__ == "__main__":
     print(check[["trade_date", "period_fiscal_year", "period_quarter", "ni_ttm_used",
                  "bv_t", "bv_prev", "mktcap", "input_ready_strict", "missing_reason"]])
 
-    # ---- 4. 저장 ----
+    # 4. 저장
     daily.to_csv(OUTPUT_FILE, index=False, encoding="utf-8-sig")
     print()
     print("저장 완료:", OUTPUT_FILE)

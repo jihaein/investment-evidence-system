@@ -17,7 +17,7 @@ API = "https://opendart.fss.or.kr/api"
 KST = ZoneInfo("Asia/Seoul")
 
 
-RETRY_WAITS = (5, 20)   # seconds before the 2nd and 3rd try (2026-11-24: one ConnectTimeout failed a whole run)
+RETRY_WAITS = (5, 20)  # seconds before the 2nd and 3rd try
 
 
 def fetch(session, endpoint, key, params, *, waits=RETRY_WAITS):

@@ -8,14 +8,14 @@ else:
 
 
 def load_ttm() -> pd.DataFrame: 
-    # Load the environment variables from the .env file
+    # Load the environment variables from the.env file
     load_dotenv()
 
     # Get the Google Drive path
     ttm_path = os.getenv("SEOSEOHI_TTM_DIR")
     file_ttm_path = os.path.join(ttm_path, "ttm_final.csv")
 
-    # Read the file data  
+    # Read the file data
     data_ttm = pd.read_csv(file_ttm_path, header=0, dtype=str, encoding="utf-8-sig")
 
     # type casting TTM data
@@ -24,17 +24,17 @@ def load_ttm() -> pd.DataFrame:
 
     return data_ttm
 
-# loader for KSIC 
+# loader for KSIC
 # file 12, TWO header rows → header=0, skiprows=[1]
 
 def load_ksic() -> pd.DataFrame:
-    # Load the environment variables from the .env file
+    # Load the environment variables from the.env file
     load_dotenv()
 
     # Get the Google Drive path
     file_ksic_path = os.path.join(os.getenv("SEOSEOHI_FINAL_DATA_DIR"), "12_기업개황_KSIC.csv")
 
-    # Read the file data  
+    # Read the file data
     data_ksic = pd.read_csv(file_ksic_path, header=0, skiprows=[1], dtype=str, encoding="utf-8-sig")
 
     return data_ksic
@@ -83,7 +83,7 @@ def ttm_asof_all(ttm, asof_date) -> pd.DataFrame:
     return latest_ttm
 
 
-# Step D: company PM at a date 
+# Step D: company PM at a date
 
 def company_pm_at_date(ttm, stock_code, asof_date) -> dict:
     row = ttm_asof(ttm, stock_code, asof_date)
@@ -104,7 +104,7 @@ def company_pm_at_date(ttm, stock_code, asof_date) -> dict:
     return {"stock_code": stock_code, "asof_date": asof_date, "pm": pm, "fs_div": fs_div, "trade_date": trade_date, "ttm_trigger_receipt": ttm_trigger_receipt, "note": None}
 
 
-# Step #E : Industry median at a date
+# Step #E: Industry median at a date
 
 # attach KSIC to every company
 def with_ksic(ttm, ksic) -> pd.DataFrame:
@@ -220,7 +220,7 @@ def score_pm(dPM_adj_pp) -> int | None:
     return count
 
 
-# this function mirros company_pm_at_date, but divides sales by average assets instead 
+# this function mirros company_pm_at_date, but divides sales by average assets instead
 
 def company_ato_at_date(ttm, assets, stock_code, asof_date) -> dict:
     row = ttm_asof(ttm, stock_code, asof_date)
@@ -323,26 +323,21 @@ def dupont_compare(ttm, assets, ksic, stocks, stock_code, buy_date, now_date) ->
             "delisted_in_window": flag["delisted_in_window"]}
 
 
-# ============================================================
-#  스냅샷(점별) 모드 — DuPont, 미래정보 차단(look-ahead bias) 방지
-# ------------------------------------------------------------
-#  [왜] 기존 방식은 거래일마다 한 줄인 큰 ttm_final.csv 에서 trade_date 로 '그날 이전'을
-#  골랐다. 그 파일에 몇 달 뒤 반영된 정정 TTM 이 섞이면 과거 평가에 미래 숫자가 샐 수 있다.
-#
-#  [해법] 데이터팀이 기준일(21개)마다 '그날까지 공시된 분기 재무만' 담은 DuPont 스냅샷을
-#  따로 만들어 줬다. 스냅샷 11 파일에는 PM(영업이익률)·ATO(총자산회전율)와 그 원재료
-#  (TTM 매출·영업이익·당분기말/전년동기말 자산)가 이미 계산돼 있고, 11B 파일이 각 분기의
-#  공시일(disclosed_date)을 준다. 평가일마다 기준일 ≤ 평가일 인 최신 스냅샷을 골라 그
-#  폴더만으로 PM·ATO 변화를 구하므로, 자산 파일(03)이 따로 필요 없고 미래 유입도 없다.
-#
-#  스냅샷 폴더 구조:
-#    <BACKTEST_DATA_DIR>/추가자료/기준일별_원본/DuPont/snapshots/<기준일>/
-#        11_재무_DuPont_TTM.csv      (stock_code, fs_div, bsns_year, quarter, rcept_no,
-#                                     ifrs_Revenue_ttm, dart_OperatingIncomeLoss_ttm,
-#                                     ifrs_Assets_t, ifrs_Assets_t_4q, PM_pct, ATO)
-#        11B_DuPont_날짜연결.csv     (같은 키 + disclosed_date, available_from, period_end)
-#    업종분류(KSIC)는 기준일과 무관하므로 v3 루트의 12_기업개황_KSIC.csv 를 한 번만 읽는다.
-# ============================================================
+# 스냅샷(점별) 모드 — DuPont, 미래정보 차단(look-ahead bias) 방지
+# [왜] 기존 방식은 거래일마다 한 줄인 큰 ttm_final.csv 에서 trade_date 로 '그날 이전'을
+# 골랐다. 그 파일에 몇 달 뒤 반영된 정정 TTM 이 섞이면 과거 평가에 미래 숫자가 샐 수 있다.
+# [해법] 데이터팀이 기준일(21개)마다 '그날까지 공시된 분기 재무만' 담은 DuPont 스냅샷을
+# 따로 만들어 줬다. 스냅샷 11 파일에는 PM(영업이익률)·ATO(총자산회전율)와 그 원재료
+# (TTM 매출·영업이익·당분기말/전년동기말 자산)가 이미 계산돼 있고, 11B 파일이 각 분기의
+# 공시일(disclosed_date)을 준다. 평가일마다 기준일 ≤ 평가일 인 최신 스냅샷을 골라 그
+# 폴더만으로 PM·ATO 변화를 구하므로, 자산 파일(03)이 따로 필요 없고 미래 유입도 없다.
+# 스냅샷 폴더 구조
+# <BACKTEST_DATA_DIR>/추가자료/기준일별_원본/DuPont/snapshots/<기준일>/
+# 11_재무_DuPont_TTM.csv (stock_code, fs_div, bsns_year, quarter, rcept_no
+# ifrs_Revenue_ttm, dart_OperatingIncomeLoss_ttm
+# ifrs_Assets_t, ifrs_Assets_t_4q, PM_pct, ATO)
+# 11B_DuPont_날짜연결.csv (같은 키 + disclosed_date, available_from, period_end)
+# 업종분류(KSIC)는 기준일과 무관하므로 v3 루트의 12_기업개황_KSIC.csv 를 한 번만 읽는다.
 
 from pathlib import Path
 
@@ -462,7 +457,7 @@ def dp_industry_medians(table, asof_date, ksic_code, min_peers=3):
             "pm_fallback": pm_fb, "ato_fallback": ato_fb, "n_pm": n_pm, "n_ato": n_ato}
 
 
-# C 방식 (PM 2026-11-13): 기준선에서 자기 자신이 업종 중위수면(얇은 업종) 업종 조정 대신 자기 변화만 본다.
+# C 방식: 기준선에서 자기 자신이 업종 중위수면(얇은 업종) 업종 조정 대신 자기 변화만 본다.
 # 업종 회사 수가 적으면 자기 자신이 중위수가 되어 조정값이 0으로 고정되고, 이후 중위수 자리가
 # 다른 회사로 바뀌기만 해도 악화로 잡히는 왜곡을 막는다. False 로 바꾸면 기존 동작.
 DUPONT_SELF_MEDIAN_OWN_CHANGE = True
@@ -475,9 +470,9 @@ def _is_self_median(row, medians, col):
 
 
 # 스냅샷 기반 매수일·평가일 DuPont 비교 (미래정보 차단판)
-#   - PM 는 업종 중위수를 뺀 '조정 PM'의 변화(%p)
-#   - ATO 는 업종 중위수로 나눈 '상대 ATO'의 변화(%)
-#   점수는 기존 score_dupont(두 변화량)을 그대로 쓴다
+# PM 는 업종 중위수를 뺀 '조정 PM'의 변화(%p)
+# ATO 는 업종 중위수로 나눈 '상대 ATO'의 변화(%)
+# 점수는 기존 score_dupont(두 변화량)을 그대로 쓴다
 def dupont_compare_pit(base_dir, ksic, stock_code, buy_date, now_date, *, median_cache=None):
     out = {"stock_code": stock_code, "buy_date": buy_date, "now_date": now_date,
            "dPM_adj_pp": None, "dATO_rel_pct": None, "score": None, "note": None}
@@ -511,7 +506,7 @@ def dupont_compare_pit(base_dir, ksic, stock_code, buy_date, now_date, *, median
     pm_own = DUPONT_SELF_MEDIAN_OWN_CHANGE and _is_self_median(b, mb, "PM_pct")
     ato_own = DUPONT_SELF_MEDIAN_OWN_CHANGE and _is_self_median(b, mb, "ATO")
 
-    # PM: 조정 PM = 회사 PM - 업종 중위수 PM, 그 변화(%p)
+    # 조정 PM = 회사 PM - 업종 중위수 PM, 그 변화(%p)
     if pm_own and pd.notna(b["PM_pct"]) and pd.notna(n["PM_pct"]):
         out["dPM_adj_pp"] = n["PM_pct"] - b["PM_pct"]
     elif pd.notna(b["PM_pct"]) and pd.notna(n["PM_pct"]) and \
@@ -550,7 +545,7 @@ if __name__ == "__main__":
     ttm = load_ttm()
     ksic = load_ksic()
     ttm19 = filter_to_universe(ttm, ksic)
-    print(ttm19["stock_code"].nunique())        # 19
+    print(ttm19["stock_code"].nunique())
     print("064260" in set(ttm19["stock_code"]))  # False
 
     # delister checkpoint

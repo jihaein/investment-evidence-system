@@ -1,5 +1,5 @@
-# Vendored from work/kq120_2026_fill (2026-11-12 engine that produced the delivered LTD fills).
-# Only I/O was changed (document path / statement totals are passed in); parsing rules are unchanged.
+# Vendored from work/kq120_2026_fill. Only I/O was changed (document path / statement totals are passed in); parsing
+# rules are unchanged.
 import re
 from . import dartdoc as D, bs as B, notes as N
 def d_split(amb, S, L1, L2):

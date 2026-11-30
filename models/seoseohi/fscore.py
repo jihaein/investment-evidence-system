@@ -44,32 +44,32 @@ ISSUE_FILE = DATA_DIR / "09_증자감자현황_2015-2019.csv"
 FIRST_SCORE_YEAR = 2015                    # F-Score 산출 대상 첫 연도
 DELISTED = {"052270": "2017-04-12"}        # 상장폐지 종목과 폐지일 (우전앤한단)
 
-# ---- F-Score 변화 → 위험점수 (0~3점) ----
+# F-Score 변화 → 위험점수 (0~3점)
 # 1차: 하락폭(매수일 점수 - 평가일 점수, 양수 = 점수가 떨어짐)으로 0~2점
-#      위에서부터 검사해 처음 맞는 줄의 점수를 쓴다: (하락폭이 이 값 이상이면, 위험점수)
-#      근거: 본 데이터 181개 조합에서 1년 보유 표준편차 2.49, 가운데 50%가 -2~+2.
-#      19종목 x 5년으로 정한 초기 가설값이라 백테스팅 데이터로 다시 확인한다
+# 위에서부터 검사해 처음 맞는 줄의 점수를 쓴다: (하락폭이 이 값 이상이면, 위험점수)
+# 근거: 본 데이터 181개 조합에서 1년 보유 표준편차 2.49, 가운데 50%가 -2~+2.
+# 19종목 x 5년으로 정한 초기 가설값이라 백테스팅 데이터로 다시 확인한다
 RISK_SCALE_CONFIRMED = True    # 1차 기준은 정민 결정 ④의 전제로 사용됨. 정균 확인 전이면 False로
-# 이전: [(5, 2), (3, 1), (-9, 0)] — PM 2026-11-13 완화
+# 이전: [(5, 2), (3, 1), (-9, 0)] — 완화
 RISK_SCALE = [
     (4, 2),      # 4점 이상 하락 (매우 큰 하락)
     (2, 1),      # 2~3점 하락 (평소 범위를 벗어난 하락)
     (-9, 0),     # 그 외 (1점 이하 하락, 상승 포함)
 ]
 # 2차: 평가일 F-Score가 이 값 이하이면 위험점수 +1 (재무적으로 약한 집단. Piotroski 2000)
-LEVEL_ADD_MAX_SCORE = 2    # 이전: 1 — PM 2026-11-13 완화
+LEVEL_ADD_MAX_SCORE = 2  # 이전: 1 — 완화
 LEVEL_ADD_POINTS = 1
 HOLD_IF_SAME_REPORT = True     # 매수일·평가일이 같은 보고서면 위험점수 유보
 
 ANNUAL_COLUMNS = {
-    "ifrs_ProfitLoss": "ni",                                   # 당기순이익(기업 전체)   F1 F3 F4
-    "ifrs_CashFlowsFromUsedInOperatingActivities": "cfo",      # 영업활동현금흐름        F2 F4
-    "ifrs_Assets": "assets",                                   # 자산총계               F1~F5 F9
-    "ifrs_CurrentAssets": "current_assets",                    # 유동자산               F6
-    "ifrs_CurrentLiabilities": "current_liabilities",          # 유동부채               F6
-    "ifrs_Revenue": "revenue",                                 # 매출액                 F8 F9
+    "ifrs_ProfitLoss": "ni",  # 당기순이익(기업 전체) F1 F3 F4
+    "ifrs_CashFlowsFromUsedInOperatingActivities": "cfo",  # 영업활동현금흐름 F2 F4
+    "ifrs_Assets": "assets",  # 자산총계 F1~F5 F9
+    "ifrs_CurrentAssets": "current_assets",  # 유동자산 F6
+    "ifrs_CurrentLiabilities": "current_liabilities",  # 유동부채 F6
+    "ifrs_Revenue": "revenue",  # 매출액 F8 F9
     "ifrs_CostOfSales": "cost_of_sales",                       # 매출원가 (매출총이익이 빈칸일 때만)
-    "ifrs_GrossProfit": "gross_profit",                        # 매출총이익             F8
+    "ifrs_GrossProfit": "gross_profit",  # 매출총이익 F8
 }
 
 SAME_BASIS_COLUMNS = {
@@ -342,7 +342,7 @@ def add_fscore(df):
     return out
 
 
-# 5. F7 대조 
+# 5. F7 대조
 # 09번: 발행 한 건이 한 줄
 def load_issues(path):
     df = read_csv_text(path, has_korean_header=True)
@@ -509,25 +509,20 @@ def fscore_compare(table, stock_code, buy_date, now_date):
     return evaluate_pair(table, stock_code, buy_date, now_date)
 
 
-# ============================================================
-#  스냅샷(점별) 모드 — 미래정보 차단(look-ahead bias) 방지
-# ------------------------------------------------------------
-#  [왜] 기존 build_table 은 한 개의 큰 파일에서 disclosed_date 로 '그날 이전' 보고서를
-#  고른다. 하지만 같은 파일 안에 몇 년 뒤 올라온 '정정(訂正)'이 섞여 있으면, 그 정정이
-#  먼 과거 연도에 붙으면서 당시엔 몰랐던 숫자를 평가에 쓰게 된다(미래정보 유입).
-#
-#  [해법] 데이터팀이 기준일(21개)마다 '그 날짜까지 공시된 원본만' 담은 스냅샷 폴더를
-#  따로 만들어 줬다. 평가일마다 기준일 ≤ 평가일 인 가장 최근 스냅샷을 골라, 그 폴더의
-#  파일로만 F-Score 를 만든다. 애초에 미래 보고서가 폴더에 없으므로 유입이 불가능하다.
-#
-#  스냅샷 폴더 구조:
-#    <BACKTEST_DATA_DIR>/추가자료/기준일별_원본/FScore/snapshots/<기준일>/
-#        02_재무_연간.csv
-#        09_증자감자현황.csv
-#        추가자료/30_총장기부채_합계확인상태.csv
-#        추가자료/F7_보통주유상증자_연도별판정.csv
-#        추가자료/FScore_동일기준_비교기간보완.csv
-# ============================================================
+# 스냅샷(점별) 모드 — 미래정보 차단(look-ahead bias) 방지
+# [왜] 기존 build_table 은 한 개의 큰 파일에서 disclosed_date 로 '그날 이전' 보고서를
+# 고른다. 하지만 같은 파일 안에 몇 년 뒤 올라온 '정정(訂正)'이 섞여 있으면, 그 정정이
+# 먼 과거 연도에 붙으면서 당시엔 몰랐던 숫자를 평가에 쓰게 된다(미래정보 유입).
+# [해법] 데이터팀이 기준일(21개)마다 '그 날짜까지 공시된 원본만' 담은 스냅샷 폴더를
+# 따로 만들어 줬다. 평가일마다 기준일 ≤ 평가일 인 가장 최근 스냅샷을 골라, 그 폴더의
+# 파일로만 F-Score 를 만든다. 애초에 미래 보고서가 폴더에 없으므로 유입이 불가능하다.
+# 스냅샷 폴더 구조
+# <BACKTEST_DATA_DIR>/추가자료/기준일별_원본/FScore/snapshots/<기준일>/
+# 02_재무_연간.csv
+# 09_증자감자현황.csv
+# 추가자료/30_총장기부채_합계확인상태.csv
+# 추가자료/F7_보통주유상증자_연도별판정.csv
+# 추가자료/FScore_동일기준_비교기간보완.csv
 
 SNAPSHOT_REL = Path("추가자료") / "기준일별_원본" / "FScore" / "snapshots"   # 구버전 레이아웃
 _NEW_SNAP_ROOT = Path("추가자료") / "기준일별_원본"                          # 신버전: {기준일}/FScore
@@ -609,9 +604,9 @@ def clear_snapshot_cache():
 
 
 # 스냅샷 기반 매수일·평가일 비교 (미래정보 차단판)
-#   - 매수일 점수: 매수일 스냅샷에서 매수일까지 공시된 최신 보고서
-#   - 평가일 점수: 평가일 스냅샷에서 평가일까지 공시된 최신 보고서
-#   두 날짜가 서로 다른 스냅샷(=다른 시점의 지식)을 쓰는 것이 핵심이다.
+# 매수일 점수: 매수일 스냅샷에서 매수일까지 공시된 최신 보고서
+# 평가일 점수: 평가일 스냅샷에서 평가일까지 공시된 최신 보고서
+# 두 날짜가 서로 다른 스냅샷(=다른 시점의 지식)을 쓰는 것이 핵심이다.
 def fscore_compare_pit(base_dir, stock_code, buy_date, now_date):
     out = {"stock_code": stock_code, "buy_date": buy_date, "eval_date": now_date,
            "f_score_drop": None, "risk_drop": None, "risk_level_add": None, "risk_score": None}

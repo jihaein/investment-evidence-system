@@ -48,8 +48,8 @@ K_LIST = [0.1, 0.25, 0.5]               # 백테스트에서 비교할 k
 H_LIST = [2, 3, 5]                      # 백테스트에서 비교할 h
 DEFAULT_K, DEFAULT_H = 0.5, 5
 
-EXTENDED_K = [0.75, 1.0]                # --extended 로 실행할 때만 더 넣는 k (h·k를 높이면 경보가 얼마나 줄어드는지 보려는 용도)
-EXTENDED_H = [8, 10]                    # --extended 로 실행할 때만 더 넣는 h
+EXTENDED_K = [0.75, 1.0]  # extended 로 실행할 때만 더 넣는 k (h·k를 높이면 경보가 얼마나 줄어드는지 보려는 용도)
+EXTENDED_H = [8, 10]  # extended 로 실행할 때만 더 넣는 h
 
 COND1_DAYS = 120                        # 조건 1 관찰기간(거래일). 팀 결정: 90 → 120
 RECENT_WINDOW = (30, 90)                # t-90 ~ t-30 거래일 (반영 비중 20%)
@@ -59,9 +59,9 @@ BASELINE_FORM = "weighted"              # "weighted": 위 두 구간을 20%·80%
 SINGLE_WINDOW = (31, 150)               # single: t-150 ~ t-31 거래일 (120거래일, 최근 30일 제외)
 MIN_OBS = 30                            # 구간 안 수익률이 이 개수보다 적으면 "평소"를 못 구함
 SIGMA_FLOOR = 0.001                     # 표준편차 하한(0.1%). 거의 안 움직인 종목의 z 폭주 방지
-COND3_MODE = "off"                      # 조건 3(하루 폭락 거르기): "off" 사용 안 함(팀 결정) / "share" 구간 안 하루 비중이 아래 값 이상이면 제외 / "literal" 0에서 하루 만에 h 도달한 구간 제외
+COND3_MODE = "off"  # 조건 3(하루 폭락 거르기): "off" 사용 안 함 / "share" 구간 안 하루 비중이 아래 값 이상이면 제외 / "literal" 0에서 하루 만에 h 도달한 구간 제외
 COND3_SHARE_LIMIT = 0.5                 # share: 구간에 쌓인 점수의 이 비율 이상을 하루가 만들었으면 서서히 하락이 아니라고 본다 (임의값, 백테스트로 확인)
-BASELINE_MODE = "moving"                # "moving": 평소를 평가일마다 새로 계산(팀 결정) / "fixed": 매수일에 정한 값으로 고정(비교용)
+BASELINE_MODE = "moving"  # "moving": 평소를 평가일마다 새로 계산 / "fixed": 매수일에 정한 값으로 고정(비교용)
 HIT_HORIZON_DAYS = 60                   # 적중 판정: 경보가 켜진 날 이후 이 거래일 안에
 HIT_DROP = -0.20                        # 종가가 이만큼(-20%) 이상 내려가면 맞음
 MAX_GAP_DAYS = 7                        # 매수일·평가일이 휴장일이면 직전 거래일을 찾는 최대 일수

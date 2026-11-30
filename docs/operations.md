@@ -1,9 +1,10 @@
-# 서서히 backend handoff
+# Operations
 
-## Current setup (2026-11)
+## Current setup
 
-- **Scheduler:** GitHub Actions (`.github/workflows/daily-refresh.yml`), weekdays 08:30, 19:30 and 22:30 KST,
-  enabled by the repository variable `CLOUD_SCHEDULE_ENABLED=true`. Each run restores missing files from cloud
+- **Scheduler:** GitHub Actions (`.github/workflows/daily-refresh.yml`), started by Supabase pg_cron through
+  `workflow_dispatch` on weekdays at 10:20, 19:30 and 22:30 KST, with a backup call 15 minutes later
+  (`ops/cloud/github_cron.sql`). Each run restores missing files from cloud
   storage (a GitHub cache keeps the working copy between runs), extends the calendar, runs one
   `scheduled_refresh --once` tick, uploads results and checks the latest session is published (`ops/live/check_fresh.py`).
   GitHub e-mails the owner when a run fails. The Mac launchd job (`ops/live/run_daily.sh`) is a disabled fallback;

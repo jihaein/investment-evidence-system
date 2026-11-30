@@ -10,7 +10,7 @@
 | `models/seoseohi/` | 서서히 모델: `fscore.py`, `ohlson/ohlson.py`, `dupont.py`, 통합 판정 `pipeline.py`, 임계(가격 경보) `threshold.py`, 연구용 연결 `run_models.py` |
 | `models/sudden/` | 급락 모델 연구(사건 탐지, 네이버 뉴스 수집, N/P 지표). 운영 판정 없음. [README](models/sudden/README.md) |
 | `backend/api.py` | 읽기 전용 API (`/signal`, `/portfolio`, `/ready` …) |
-| `backend/llm/` | 투자자 의견을 발행된 신호로 검증하는 LLM 분석. [README](backend/llm/README.md) |
+| `backend/llm/` | 투자자 의견을 발행된 신호로 검증하는 LLM 분석. [README](backend/llm/README.md). `fds_rebuttal/`은 S1~S10 반박 파이프라인 |
 | `seoseohi_preprocess/` | 데이터팀 전처리 엔진. DART 변환이 재사용한다 |
 | `backtest/` | 백테스트 엔진·지표·몬테카를로, 실험 노트북 |
 | `ops/live/` | 이 Mac의 매일 실행(launchd), 상태 점검, DB 마이그레이션, 거래일 달력·종목 범위 |
@@ -35,7 +35,7 @@ pytest
 
 ## 매일 운영
 
-- **GitHub Actions**(`.github/workflows/daily-refresh.yml`)가 평일 08:30, 19:30, 22:30(KST)에 돈다: 클라우드에서 빠진 파일 채우기 → 거래일 달력 연장 → KRX·DART 갱신과 발행 → 클라우드 업로드 → 최신 거래일 발행 확인. 실패하면 GitHub가 이메일을 보낸다.
+- **GitHub Actions**(`.github/workflows/daily-refresh.yml`)는 Supabase pg_cron이 평일 10:20, 19:30, 22:30(KST)에 호출한다(`ops/cloud/github_cron.sql`, 15분 뒤 백업 호출 한 번): 클라우드에서 빠진 파일 채우기 → 거래일 달력 연장 → KRX·DART 갱신과 발행 → 클라우드 업로드 → 최신 거래일 발행 확인 → UI로 종가·판정 전달. 실패하면 GitHub가 이메일을 보낸다. 반박 분석 워커(`analysis-worker.yml`)는 매시 07분·37분, 상태 점검(`health-check.yml`)은 10:50에 돈다.
 - 손으로 돌리기: Actions → daily-refresh → Run workflow ("Only test the KRX download"를 고르면 발행 없이 KRX 다운로드만 확인).
 - 켜고 끄기: 저장소 변수 `CLOUD_SCHEDULE_ENABLED`(true면 예약 실행). 비밀값 6개는 Settings → Secrets and variables → Actions.
 - **두 곳에서 동시에 돌리지 않는다.** Mac용 launchd 설정(`ops/live/com.jihaein.ies-refresh.plist`, `run_daily.sh`)은 예비로 남겨 두었고 꺼져 있다.

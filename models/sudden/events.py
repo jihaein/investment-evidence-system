@@ -55,14 +55,13 @@ CACHE_DIR = HERE / "cache"
 INDEX_CACHE = CACHE_DIR / "index_daily.csv"
 OUTPUT_DIR = HERE / "output"
 
-# ---- 설정 (설계서 v3 2절. 모두 초기값) ----
 EVENT_START, EVENT_END = "2016-01-01", "2019-12-31"   # 사건을 찾는 기간 (2015년 주가는 σ 계산에만 쓴다)
 Z_CUT = -1.96
 SIGMA_WINDOW = 120                  # D-120 ~ D-1 거래일
 MIN_OBS = 100                       # σ에 필요한 최소 관측 수 (거래정지일이 빠져서 120보다 조금 낮게)
 GROUP_DAYS = 10                     # 첫 급락일로부터 10거래일 안의 재급락은 같은 사건
 MIN_MKTCAP = 1000e8                 # 1,000억 원 (D-1 시가총액)
-APPLY_MKTCAP = False                # 기본은 표시만 한다 (19종목 대부분 미만. 팀 결정)
+APPLY_MKTCAP = False  # 기본은 표시만 한다
 RET_GAP_WARN = T.RET_GAP_WARN       # 등락률과 종가 수익률 차이가 이보다 크면 보정일로 본다 (0.5%p)
 DECISION_TIME = "15:30"             # 판단 시각 = 장 마감
 NEWS_SESSIONS = 3                   # 뉴스 창 세션 수 (D, D-1, D-2)
@@ -105,7 +104,7 @@ def load_prices(path=PRICE_PATH):
 def fetch_index_pykrx(markets, start, end):
     try:
         from dotenv import load_dotenv
-        load_dotenv(ROOT / ".env")                              # KRX 로그인 정보가 .env에 있으면 pykrx가 쓸 수 있게
+        load_dotenv(ROOT / ".env")  # KRX 로그인 정보가.env에 있으면 pykrx가 쓸 수 있게
     except ImportError:
         pass
     try:
@@ -153,7 +152,7 @@ def add_abnormal(prices, index=None):
     if index is not None:
         df = df.merge(index, on=["trade_date", "market"], how="left")
     else:
-        df["index_ret"] = 0.0                                  # --no-market: 시장 조정 없이 근사
+        df["index_ret"] = 0.0  # no-market: 시장 조정 없이 근사
     parts = []
     for _, g in df.groupby("stock_code", sort=False):
         g = g.sort_values("trade_date").reset_index(drop=True).copy()
@@ -253,8 +252,8 @@ def detect_events(prices, index=None, apply_mktcap=APPLY_MKTCAP, start=EVENT_STA
                 if p - d - 1 < 0:
                     continue
                 sessions.append({"drop_id": start_id, "d": d, "trade_date": cal[p - d].strftime("%Y-%m-%d"),
-                                 "session_start": at_close(cal[p - d - 1]),   # 초과
-                                 "session_end": at_close(cal[p - d])})        # 이하
+                                 "session_start": at_close(cal[p - d - 1]),
+                                 "session_end": at_close(cal[p - d])})
     cand_cols = ["stock_code", "company_name", "trade_date", "ret", "index_ret", "ar", "sigma", "z",
                  "mktcap_prev", "excluded", "drop_id"]
     candidates = hits[cand_cols].sort_values(["stock_code", "trade_date"]).reset_index(drop=True)

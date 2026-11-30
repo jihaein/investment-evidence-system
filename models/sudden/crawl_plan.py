@@ -49,7 +49,7 @@ WEEKDAYS = "월화수목금토일"
 
 
 def to_day(value):
-    return pd.Timestamp(str(value)[:10])                     # "2018-12-14T15:30:00+09:00" → 2018-12-14
+    return pd.Timestamp(str(value)[:10])  # "T15:30:00+09:00" →
 
 
 def load(events_path=EVENTS_PATH, names_path=NAMES_PATH):
